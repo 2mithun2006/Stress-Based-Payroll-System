@@ -55,6 +55,12 @@ describe('sample data', () => {
   })
 })
 
+describe('restored data', () => {
+  it('is refused without a month to work on', () => {
+    expect(dataSchema.safeParse({ ...sampleData(today), months: {} }).success).toBe(false)
+  })
+})
+
 describe('people', () => {
   it('adds, then updates, the same person', () => {
     const added = savePerson(sampleData(today), newcomer)

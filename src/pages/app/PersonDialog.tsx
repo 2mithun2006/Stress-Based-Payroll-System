@@ -24,7 +24,7 @@ function check(draft: Draft) {
   if (!isDayKey(draft.startDate)) problems.startDate = 'Choose their first day.'
   if (draft.endDate && !isDayKey(draft.endDate)) problems.endDate = 'Choose a full date.'
   else if (draft.endDate && draft.endDate < draft.startDate) {
-    problems.endDate = 'Choose a day after their first day.'
+    problems.endDate = 'Choose their first day or a later one.'
   }
   return problems
 }

@@ -7,7 +7,11 @@ import { addMonths, type DayKey, type MonthKey } from '../lib/months'
  * untouched, which is what makes undo a matter of putting the old data back.
  */
 
-export const newId = () => crypto.randomUUID()
+/** Also works on a plain http address, where crypto.randomUUID is missing. */
+export const newId = () =>
+  Array.from(crypto.getRandomValues(new Uint8Array(12)), (byte) =>
+    byte.toString(16).padStart(2, '0'),
+  ).join('')
 
 function patchMonth(data: AppData, month: MonthKey, patch: Partial<MonthRecord>): AppData {
   const record = data.months[month]

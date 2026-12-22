@@ -98,6 +98,7 @@ function Top({ person, payslip }: { person: PersonData; payslip?: Payslip }) {
   const { month } = useMonth()
   const driver = payslip && mainDriver(payslip.parts)
   const job = [person.role, person.department].filter(Boolean).join(', ')
+  const today = getToday()
   return (
     <header className={s.top}>
       <PressedDisc parts={payslip?.parts ?? []} of={person.id} />
@@ -106,8 +107,8 @@ function Top({ person, payslip }: { person: PersonData; payslip?: Payslip }) {
         <p>
           {job}.{' '}
           {person.endDate
-            ? `${person.endDate < getToday() ? 'Left' : 'Leaves'} ${dayLabel(person.endDate)}.`
-            : `On the team since ${dayLabel(person.startDate)}.`}
+            ? `${person.endDate < today ? 'Left' : 'Leaves'} ${dayLabel(person.endDate)}.`
+            : `${person.startDate > today ? 'Starts' : 'On the team since'} ${dayLabel(person.startDate)}.`}
         </p>
         {payslip ? (
           <div className={s.score}>

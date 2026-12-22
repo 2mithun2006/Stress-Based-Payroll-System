@@ -161,7 +161,7 @@ function Effect({
   const first = person.name.split(' ')[0]
 
   return (
-    <aside className={s.effect} aria-live="polite">
+    <aside className={s.effect}>
       <PressedDisc parts={after?.parts ?? []} of={person.id} />
       {!record && (
         <p>
@@ -176,7 +176,7 @@ function Effect({
         </p>
       )}
       {record?.status === 'draft' && now && after && (
-        <p className={s.score}>
+        <p className={s.score} aria-live="polite">
           <strong>{after.score}</strong>
           <span>
             <Band score={after.score} threshold={after.threshold} />

@@ -147,7 +147,8 @@ export const dataSchema = z.object({
   }),
   policy: policySchema,
   people: z.array(personSchema),
-  months: z.record(month, monthSchema),
+  /** There is always a month to work on. */
+  months: z.record(month, monthSchema).refine((months) => Object.keys(months).length > 0),
   checkins: z.array(checkinSchema),
   reliefs: z.array(reliefSchema),
 })

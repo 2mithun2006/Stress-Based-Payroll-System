@@ -37,7 +37,7 @@ export function AdjustDialog({ payslip, onClose }: { payslip: Payslip; onClose: 
       if (deduction === null) return { deduction: 'Enter an amount, or leave it empty.' }
       const most = netWith({ bonus: toMoney(bonus), deduction: 0, note: '' })
       if (toMoney(deduction) > most) {
-        return { deduction: `Take off ${moneyExact(most, currency)} or less, so net pay stays above zero.` }
+        return { deduction: `Take off ${moneyExact(most, currency)} or less, so net pay doesn’t go below zero.` }
       }
       return {}
     },

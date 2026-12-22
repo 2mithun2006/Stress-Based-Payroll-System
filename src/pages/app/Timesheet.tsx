@@ -95,7 +95,11 @@ export function Timesheet() {
         </div>
       ) : (
         <div className={t.scroll}>
-          <table className={`${t.table} ${t.stacks} ${s.table}`} onKeyDown={moveBetweenRows}>
+          <table
+            key={month}
+            className={`${t.table} ${t.stacks} ${s.table}`}
+            onKeyDown={moveBetweenRows}
+          >
             <thead>
               <tr>
                 <th>Name</th>

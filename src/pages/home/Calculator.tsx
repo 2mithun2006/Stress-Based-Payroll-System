@@ -5,7 +5,7 @@ import { PayslipSheet } from '../../components/PayslipSheet'
 import { PressedDisc } from '../../components/PressedDisc'
 import { Slider } from '../../components/Slider'
 import { calculatePayslip, DEFAULT_POLICY, EMPTY_ADJUSTMENT } from '../../engine/payroll'
-import { bandOf } from '../../engine/score'
+import { bandOf, SIGNAL_INFO } from '../../engine/score'
 import type { Person, Readings } from '../../engine/types'
 import { money } from '../../lib/money'
 import { addMonths, dayIn, monthOf } from '../../lib/months'
@@ -60,7 +60,7 @@ export function Calculator() {
             value={readings.overtime}
             min={0}
             max={60}
-            format={(v) => `${v} hours`}
+            format={SIGNAL_INFO.overtime.describe}
             onChange={(overtime) => set({ overtime })}
           />
           <Slider
@@ -75,7 +75,7 @@ export function Calculator() {
             value={readings.workload}
             min={60}
             max={180}
-            format={(v) => `${v}% of capacity`}
+            format={SIGNAL_INFO.workload.describe}
             onChange={(workload) => set({ workload })}
           />
           <Slider
@@ -83,7 +83,7 @@ export function Calculator() {
             value={readings.checkin}
             min={1}
             max={5}
-            format={(v) => `${v} out of 5`}
+            format={SIGNAL_INFO.checkin.describe}
             onChange={(checkin) => set({ checkin })}
           />
           <Slider
