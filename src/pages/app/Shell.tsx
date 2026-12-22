@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router'
+import { NavLink, Outlet, useLocation, useNavigationType } from 'react-router'
 import { FieldToggle } from '../../components/FieldToggle'
 import { Icon, type IconName } from '../../components/Icon'
 import { Toaster } from '../../components/Toast'
@@ -19,12 +19,14 @@ const PAGES: { to: string; label: string; icon: IconName }[] = [
 export function Shell() {
   const saving = useIsSaving()
   const { pathname } = useLocation()
+  const arrivedBy = useNavigationType()
   const main = useRef<HTMLElement>(null)
 
-  // When the link that was used is no longer on the page, start from the content.
+  // After following a link that is not on the new page, start from the content.
   useEffect(() => {
-    if (document.activeElement === document.body) main.current!.focus({ preventScroll: true })
-  }, [pathname])
+    if (arrivedBy === 'POP' || document.activeElement !== document.body) return
+    main.current!.focus({ preventScroll: true })
+  }, [pathname, arrivedBy])
 
   return (
     <div className={s.shell}>

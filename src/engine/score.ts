@@ -13,7 +13,8 @@ interface SignalInfo {
 }
 
 const tenths = (value: number) => Math.round(value * 10) / 10
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+const plural = (n: number, one: string, many: string) =>
+  `${n.toLocaleString('en')} ${n === 1 ? one : many}`
 
 export const SIGNAL_INFO: Record<Signal, SignalInfo> = {
   overtime: {

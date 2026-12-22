@@ -7,8 +7,8 @@
 
   html {
     background: var(--field);
-    scroll-behavior: smooth;
-    scroll-padding-top: 5rem;
+    /* Clear of the bars that stay in place. */
+    scroll-padding-block: 5rem;
     -webkit-text-size-adjust: 100%;
   }
 
@@ -124,10 +124,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-
     *,
     *::before,
     *::after,

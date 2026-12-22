@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useId, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { Icon } from './Icon'
 import s from './Dialog.module.css'
 
@@ -15,9 +15,12 @@ export function Dialog({
   const dialog = useRef<HTMLDialogElement>(null)
   const id = useId()
 
-  useEffect(() => {
+  // A layout effect, because closing gives focus back to what opened the dialog
+  // and only does so while the dialog is still in the page.
+  useLayoutEffect(() => {
     const element = dialog.current!
     element.showModal()
+    element.querySelector<HTMLElement>('input, select, textarea')?.focus()
     return () => element.close()
   }, [])
 

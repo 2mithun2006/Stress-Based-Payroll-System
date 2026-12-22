@@ -89,7 +89,7 @@ export function Overview() {
           value={hoursOf(payslips)}
           before={before && hoursOf(payslipsFor(data, before.month))}
           since={before?.month}
-          format={(value) => `${Math.round(value)} hours`}
+          format={(value) => SIGNAL_INFO.overtime.describe(Math.round(value))}
         />
       </dl>
 

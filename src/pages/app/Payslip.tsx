@@ -59,7 +59,7 @@ export function Payslip() {
           Print or save as PDF
         </Button>
       </div>
-      <PayslipDocument payslip={payslip} />
+      <PayslipDocument key={payslip.personId} payslip={payslip} />
     </>
   )
 }
