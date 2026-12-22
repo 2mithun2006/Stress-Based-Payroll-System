@@ -1,0 +1,27 @@
+.person {
+  display: flex;
+  align-items: center;
+  gap: 0.8125rem;
+  min-width: 0;
+}
+
+.person > div {
+  display: grid;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.person a {
+  font-weight: 580;
+  text-decoration-color: transparent;
+  transition: text-decoration-color var(--quick);
+}
+
+.person a:hover {
+  text-decoration-color: currentColor;
+}
+
+.person small {
+  color: var(--ink-2);
+  font-size: var(--size-small);
+}

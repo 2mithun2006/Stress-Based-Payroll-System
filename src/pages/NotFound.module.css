@@ -1,0 +1,29 @@
+.page {
+  display: grid;
+  align-content: center;
+  gap: 1.75rem;
+  max-width: 44rem;
+  min-height: 60vh;
+  padding: 0 var(--gutter);
+}
+
+main .page {
+  padding: 0;
+}
+
+.page h1 {
+  font-size: var(--size-section);
+  font-stretch: 116%;
+  letter-spacing: -0.035em;
+}
+
+.page p {
+  color: var(--ink-2);
+  font-size: var(--size-lead);
+}
+
+.page > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}

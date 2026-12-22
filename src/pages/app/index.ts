@@ -1,0 +1,10 @@
+/** Every page of the dashboard, loaded together the first time one is opened. */
+export { CheckIn } from './CheckIn'
+export { Overview } from './Overview'
+export { Payroll } from './Payroll'
+export { Payslip, Payslips } from './Payslip'
+export { People } from './People'
+export { Person } from './Person'
+export { Policy } from './Policy'
+export { Shell } from './Shell'
+export { Timesheet } from './Timesheet'

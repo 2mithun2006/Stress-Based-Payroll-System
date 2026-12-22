@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" data-field="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Stress-Based Payroll System</title>
+    <meta
+      name="description"
+      content="Payroll that turns overtime, night shifts, workload and check-ins into a stress score, and adds an allowance to the payslip when it is high."
+    />
+    <meta property="og:title" content="Stress-Based Payroll System" />
+    <meta property="og:description" content="Some people carry more of the load. Pay them for it." />
+    <meta property="og:type" content="website" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#000" />
+    <link rel="icon" type="image/png" href="./favicon.png" />
+    <link rel="apple-touch-icon" href="./favicon.png" />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="/node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2"
+    />
+    <script>
+      // Set before the first paint, so the page never flashes the wrong field.
+      try {
+        if (localStorage.getItem('stress-payroll/field') === 'light') {
+          document.documentElement.dataset.field = 'light'
+          document.querySelector('meta[name="theme-color"]').content = '#fff'
+        }
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

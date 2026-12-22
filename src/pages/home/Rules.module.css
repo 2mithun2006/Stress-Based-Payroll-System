@@ -1,0 +1,39 @@
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
+  gap: 2.5rem var(--gutter);
+  max-width: calc(var(--page) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: clamp(5rem, 14vh, 9rem) var(--gutter);
+}
+
+.section h2 {
+  font-size: var(--size-section);
+  font-stretch: 118%;
+  letter-spacing: -0.03em;
+}
+
+.section dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 3rem clamp(2rem, 4vw, 4rem);
+  padding-top: 0.625rem;
+}
+
+.section dt {
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+.section dd {
+  margin-top: 0.75rem;
+  color: var(--ink-2);
+}
+
+@media (max-width: 60rem) {
+  .section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

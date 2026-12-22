@@ -1,0 +1,30 @@
+.toggle {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+}
+
+.toggle:focus-visible {
+  outline-offset: 0;
+}
+
+.toggle svg {
+  width: 1.5rem;
+  transition: rotate 600ms var(--ease);
+}
+
+.toggle circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+}
+
+.toggle path {
+  fill: currentColor;
+}
+
+:root[data-field='light'] .toggle svg {
+  rotate: 180deg;
+}

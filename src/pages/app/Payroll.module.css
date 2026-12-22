@@ -1,0 +1,248 @@
+.total {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+  align-items: end;
+  gap: 2rem clamp(2rem, 6vw, 6rem);
+}
+
+/* A draft is written lightly. Approving it makes it solid. */
+.total .net strong {
+  display: block;
+  margin-inline-start: -0.06em;
+  font-size: clamp(2.75rem, 1rem + 7vw, 6.5rem);
+  font-stretch: 112%;
+  font-weight: 280;
+  letter-spacing: -0.055em;
+  line-height: 0.95;
+  transition: font-weight 700ms var(--ease);
+}
+
+.total[data-approved='true'] .total .net strong {
+  font-weight: 680;
+}
+
+.total .net span {
+  display: block;
+  margin-top: 0.875rem;
+  color: var(--ink-2);
+  font-size: var(--size-lead);
+}
+
+.taken {
+  font-variant-numeric: tabular-nums;
+}
+
+.taken div {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.4375rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.taken dt {
+  color: var(--ink-2);
+}
+
+.split {
+  grid-column: 1 / -1;
+}
+
+.split > div {
+  display: flex;
+  gap: 2px;
+  height: 1.25rem;
+}
+
+.split > div i {
+  min-width: 3px;
+  transition: flex-grow var(--slow) var(--ease);
+}
+
+.split > div i:first-child {
+  border-radius: 4px 0 0 4px;
+}
+
+.split > div i:last-child {
+  border-radius: 0 4px 4px 0;
+}
+
+.split > div i:only-child {
+  border-radius: 4px;
+}
+
+.split [data-part='base'] {
+  background: var(--rule-strong);
+}
+
+.split [data-part='overtime'] {
+  background: var(--ink-3);
+}
+
+.split [data-part='bonus'] {
+  background: var(--ink);
+}
+
+.split [data-part='allowance'] {
+  background: linear-gradient(to right, var(--loaded), var(--strained), var(--overloaded));
+}
+
+.split dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2.25rem;
+  margin-top: 0.875rem;
+}
+
+.split dt {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink-2);
+  font-size: var(--size-small);
+}
+
+.split dt i {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 3px;
+}
+
+.split dd {
+  font-weight: 580;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+  margin: clamp(2.5rem, 7vh, 4.5rem) 0 0.75rem;
+}
+
+.bar h2 {
+  margin-inline-end: auto;
+  font-size: 1.375rem;
+}
+
+.table tbody td,
+.table tbody th {
+  padding-block: 0.5625rem;
+}
+
+.table tbody tr:hover {
+  background: var(--plate);
+  box-shadow:
+    -0.75rem 0 0 var(--plate),
+    0.75rem 0 0 var(--plate);
+}
+
+.score {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.625rem;
+}
+
+.score strong {
+  min-width: 1.5rem;
+  font-weight: 620;
+}
+
+.pay {
+  font-weight: 620;
+}
+
+.actions {
+  text-align: end;
+  white-space: nowrap;
+}
+
+.actions a {
+  padding: 0.375rem 0;
+  margin-inline-start: 0.5rem;
+  font-size: var(--size-small);
+  text-decoration-color: var(--rule-strong);
+}
+
+.actions a:hover {
+  text-decoration-color: currentColor;
+}
+
+.problem {
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-plate);
+  background: var(--plate);
+  box-shadow: inset 0 0 0 1.5px var(--strained);
+}
+
+.unfinished {
+  margin-top: 1rem;
+  color: var(--ink-2);
+}
+
+.unfinished li {
+  padding: 0.625rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  padding: 3rem 0;
+  color: var(--ink-2);
+}
+
+@media (max-width: 60rem) {
+  .total {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 44rem) {
+  /* Name and net pay first. The payslip has the rest. */
+  .table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 1rem;
+  }
+
+  .table tbody tr:hover {
+    background: none;
+    box-shadow: none;
+  }
+
+  .table tbody td {
+    padding: 0;
+  }
+
+  .table tbody td.detail {
+    display: none;
+  }
+
+  .table tbody td.net::before,
+  .table tbody td.scored::before {
+    display: none;
+  }
+
+  .table tbody td.net {
+    grid-area: 1 / 2;
+    justify-self: end;
+    font-size: 1.125rem;
+  }
+
+  .table tbody td.scored {
+    grid-area: 2 / 1;
+    padding-inline-start: 3.0625rem;
+  }
+
+  .table tbody td.actions {
+    grid-area: 2 / 2;
+  }
+
+  .actions button {
+    margin-inline-end: -0.25rem;
+  }
+}

@@ -1,0 +1,15 @@
+.net {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+}
+
+.net strong {
+  color: var(--ink);
+  font-size: 1.375rem;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+}

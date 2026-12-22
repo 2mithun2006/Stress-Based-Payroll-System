@@ -1,0 +1,137 @@
+/* In a layer, so a page can lay its own table out differently without a fight. */
+@layer table {
+  .scroll {
+    overflow-x: auto;
+    /* Room for focus rings, which the scroll box would cut off. */
+    margin: -4px;
+    padding: 4px;
+  }
+
+  .table {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .table th,
+  .table td {
+    padding: 0.6875rem 0.75rem;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: middle;
+  }
+
+  .table th:first-child,
+  .table td:first-child {
+    padding-inline-start: 0;
+  }
+
+  .table th:last-child,
+  .table td:last-child {
+    padding-inline-end: 0;
+  }
+
+  .table thead th {
+    padding-block: 0.625rem;
+    color: var(--ink-2);
+    font-size: var(--size-small);
+    font-weight: 480;
+    white-space: nowrap;
+  }
+
+  .table tbody tr {
+    transition: background-color var(--quick);
+  }
+
+  .table tfoot td,
+  .table tfoot th {
+    border-bottom: 0;
+    font-weight: 620;
+  }
+
+  .table .number {
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  .table .muted {
+    color: var(--ink-3);
+  }
+
+  .table .sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+    min-height: 1.5rem;
+  }
+
+  .table .number .sort {
+    flex-direction: row-reverse;
+  }
+
+  .table .sort:hover,
+  .table [aria-sort]:not([aria-sort='none']) .sort {
+    color: var(--ink);
+  }
+
+  .table .sort svg {
+    width: 1rem;
+    height: 1rem;
+    opacity: 0;
+    transition: rotate var(--quick);
+  }
+
+  .table [aria-sort='ascending'] .sort svg {
+    rotate: 180deg;
+  }
+
+  .table [aria-sort]:not([aria-sort='none']) .sort svg {
+    opacity: 1;
+  }
+
+  /* On a phone each row becomes a small block with its labels beside the values. */
+  @media (max-width: 44rem) {
+    .stacks,
+    .stacks tbody,
+    .stacks tfoot,
+    .stacks tr,
+    .stacks td,
+    .stacks tbody th,
+    .stacks tfoot th {
+      display: block;
+    }
+
+    .stacks thead {
+      display: none;
+    }
+
+    .stacks tr {
+      padding: 0.875rem 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .stacks td,
+    .stacks tbody th,
+    .stacks tfoot th {
+      padding: 0.1875rem 0;
+      border: 0;
+    }
+
+    .stacks td[data-label],
+    .stacks td.number[data-label] {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      text-align: end;
+    }
+
+    .stacks td[data-label]::before {
+      content: attr(data-label);
+      color: var(--ink-2);
+      font-size: var(--size-small);
+      font-weight: 400;
+    }
+
+    .stacks .wide {
+      display: none;
+    }
+  }
+}
