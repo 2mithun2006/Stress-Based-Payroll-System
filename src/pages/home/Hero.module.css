@@ -9,7 +9,8 @@
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+  /* Leaves the first column room for the title at its heaviest. */
+  grid-template-columns: minmax(0, 1fr) clamp(16rem, 24vw, 22rem);
   column-gap: var(--gutter);
   align-items: end;
   padding: 7.5rem var(--gutter) 0.75rem;
@@ -130,7 +131,7 @@
   outline-offset: 5px;
 }
 
-@media (max-width: 52rem) {
+@media (max-width: 60rem) {
   .hero {
     grid-template-rows: auto minmax(19rem, 1fr);
   }
