@@ -119,3 +119,27 @@
 .line[data-strong] small {
   font-weight: 400;
 }
+
+/* Printers skip backgrounds, so on paper the slip is drawn with lines instead. */
+@media print {
+  .sheet {
+    filter: none !important;
+  }
+
+  .body,
+  .stub {
+    padding-inline: 0;
+    border-radius: 0;
+    background: none;
+    mask: none;
+  }
+
+  .stub {
+    border-top: 1.5px dashed var(--paper-ink-2);
+    border-bottom: 1.5px solid var(--paper-ink);
+  }
+
+  .line[data-open='false'] {
+    display: none;
+  }
+}

@@ -1,23 +1,31 @@
-import { useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
+import { createAtom } from './atom'
 
 /** The dark or light field, kept on the root element where the styles read it. */
 export type Field = 'dark' | 'light'
 
 const KEY = 'stress-payroll/field'
-const listeners = new Set<() => void>()
+const root = document.documentElement
+const atom = createAtom<Field>(root.dataset.field === 'light' ? 'light' : 'dark')
 
-const getField = (): Field =>
-  document.documentElement.dataset.field === 'light' ? 'light' : 'dark'
+export const useField = atom.use
+export const getField = atom.get
+
+function show(field: Field) {
+  root.dataset.field = field
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute('content', field === 'dark' ? '#000' : '#fff')
+  atom.set(field)
+}
 
 function setField(field: Field) {
-  document.documentElement.dataset.field = field
   try {
     localStorage.setItem(KEY, field)
   } catch {
     // The choice then lasts only for this visit.
   }
-  for (const listener of listeners) listener()
+  show(field)
 }
 
 export function toggleField() {
@@ -26,12 +34,15 @@ export function toggleField() {
     setField(next)
     return
   }
-  document.startViewTransition(() => flushSync(() => setField(next)))
+  root.dataset.turning = ''
+  const turn = document.startViewTransition(() => flushSync(() => setField(next)))
+  turn.finished.finally(() => delete root.dataset.turning)
 }
 
-export function useField(): Field {
-  return useSyncExternalStore((listener) => {
-    listeners.add(listener)
-    return () => listeners.delete(listener)
-  }, getField)
-}
+// Paper is white, so pages print from the light field.
+let onScreen: Field = getField()
+window.addEventListener('beforeprint', () => {
+  onScreen = getField()
+  flushSync(() => show('light'))
+})
+window.addEventListener('afterprint', () => show(onScreen))

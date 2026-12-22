@@ -1,0 +1,107 @@
+.document {
+  display: grid;
+  grid-template-columns: minmax(0, 29rem) minmax(0, 34rem);
+  align-items: start;
+  gap: 2.5rem clamp(2rem, 6vw, 6rem);
+}
+
+.draft {
+  margin-bottom: 0.875rem;
+  color: var(--ink-2);
+}
+
+.working h2 {
+  font-size: 1.375rem;
+}
+
+.score {
+  display: flex;
+  align-items: center;
+  gap: 1.125rem;
+  margin: 1.25rem 0 0.75rem;
+}
+
+.score p {
+  display: grid;
+  color: var(--ink-2);
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 0 0.5rem;
+}
+
+.score p > strong {
+  color: var(--ink);
+  font-size: 2.5rem;
+  font-weight: 620;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.score p > :last-child {
+  grid-column: 1 / -1;
+  color: var(--ink);
+}
+
+.working table {
+  font-variant-numeric: tabular-nums;
+}
+
+.working th,
+.working td {
+  padding: 0.5625rem 0.75rem 0.5625rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.working th:last-child,
+.working td:last-child {
+  padding-inline-end: 0;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.working thead th {
+  color: var(--ink-2);
+  font-size: var(--size-small);
+}
+
+.working tfoot th,
+.working tfoot td {
+  font-weight: 620;
+}
+
+.working > p {
+  margin-top: 1.25rem;
+  color: var(--ink-2);
+}
+
+.sums {
+  margin-top: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.sums li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0;
+}
+
+.sums strong {
+  font-weight: 620;
+}
+
+@media (max-width: 62rem) {
+  .document {
+    grid-template-columns: minmax(0, 34rem);
+  }
+}
+
+@media print {
+  .document {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    break-inside: avoid;
+  }
+}

@@ -1,0 +1,66 @@
+.tray {
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.stage {
+  position: relative;
+  margin-inline: auto;
+}
+
+.stage li {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.stage a {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  translate: -50% -50%;
+  border-radius: 50%;
+  text-decoration: none;
+}
+
+.stage a:focus-visible {
+  outline-offset: -3px;
+}
+
+.stage a > span {
+  display: inline-flex;
+  gap: 0.375rem;
+  padding: 0.1875rem 0.5625rem;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--field) 86%, transparent);
+  font-size: 0.8125rem;
+  font-weight: 540;
+  line-height: 1.35;
+  transition: scale var(--quick);
+}
+
+.stage a:hover > span {
+  scale: 1.1;
+}
+
+.stage [data-show='score'] a > span {
+  display: block;
+  padding: 0 0.375rem;
+  font-size: 0.75rem;
+}
+
+.stage [data-show='score'] a > span > span,
+.stage [data-show='none'] a > span {
+  display: none;
+}
+
+@media (max-width: 44rem) {
+  .stage a > span {
+    display: grid;
+    gap: 0;
+    padding: 0.125rem 0.4375rem;
+    border-radius: 0.625rem;
+    font-size: 0.75rem;
+    line-height: 1.2;
+    text-align: center;
+  }
+}

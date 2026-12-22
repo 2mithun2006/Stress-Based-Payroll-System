@@ -105,7 +105,11 @@ export interface Totals {
   base: number
   overtime: number
   allowance: number
+  bonus: number
   gross: number
+  providentFund: number
+  tax: number
+  deduction: number
   net: number
   averageScore: number
   /** People whose score is over the threshold, so they get an allowance. */
@@ -119,7 +123,11 @@ export function totalsOf(payslips: Payslip[]): Totals {
     base: sum((p) => p.base),
     overtime: sum((p) => p.overtime),
     allowance: sum((p) => p.allowance),
+    bonus: sum((p) => p.bonus),
     gross: sum((p) => p.gross),
+    providentFund: sum((p) => p.providentFund),
+    tax: sum((p) => p.tax),
+    deduction: sum((p) => p.deduction),
     net: sum((p) => p.net),
     averageScore: payslips.length ? sum((p) => p.score) / payslips.length : 0,
     over: payslips.filter((p) => p.score > p.threshold).length,

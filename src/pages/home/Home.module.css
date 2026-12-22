@@ -55,6 +55,13 @@
   font-size: var(--size-small);
 }
 
+@media (max-width: 52rem) {
+  .close h2 {
+    font-size: 2.375rem;
+    font-weight: 280;
+  }
+}
+
 @media (max-width: 30rem) {
   .header nav > :last-child {
     display: none;

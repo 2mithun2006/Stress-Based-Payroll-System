@@ -116,13 +116,20 @@ export function MonthStory() {
 function Chart({ day }: { day: number }) {
   const box = useRef<HTMLDivElement>(null)
   const width = useWidth(box)
-  const height = Math.min(520, Math.max(330, width * 0.62))
   const narrow = width < 560
-  const left = narrow ? 30 : 104
-  const right = width - (narrow ? 20 : 40)
+  const screen = document.documentElement.clientHeight
+  const height = narrow
+    ? Math.min(440, Math.max(340, screen - 330))
+    : Math.min(520, Math.max(330, width * 0.62))
+  const left = narrow ? 24 : 104
+  const right = width - (narrow ? 24 : 40)
   const plotTop = 30
-  const plotBottom = height - 166
-  const barBase = height - 72
+  // Labels sit beside their row, or above it where there is no room beside.
+  const rows = narrow
+    ? { plot: 205, bars: 108, nights: 62, checkins: 12, above: { bars: 54, nights: 18, checkins: 22 } }
+    : { plot: 166, bars: 72, nights: 47, checkins: 16, above: { bars: 0, nights: -5, checkins: 0 } }
+  const plotBottom = height - rows.plot
+  const barBase = height - rows.bars
   const x = (d: number) => left + (d / DAYS) * (right - left)
   const y = (score: number) => plotBottom - (score / 80) * (plotBottom - plotTop)
 
@@ -194,7 +201,7 @@ function Chart({ day }: { day: number }) {
                 className={s.night}
                 data-in={day >= night - 0.4}
                 d="M5.6 2.1A6 6 0 11-2.1-5.6 5 5 0 005.6 2.1z"
-                style={{ translate: `${x(night - 0.5)}px ${height - 47}px` }}
+                style={{ translate: `${x(night - 0.5)}px ${height - rows.nights}px` }}
               />
             ))}
             {Object.entries(CHECKINS).map(([on, value]) => (
@@ -203,25 +210,21 @@ function Chart({ day }: { day: number }) {
                 className={s.checkin}
                 data-in={day >= Number(on) - 0.4}
                 x={x(Number(on) - 0.5)}
-                y={height - 16}
+                y={height - rows.checkins}
                 textAnchor="middle"
               >
                 {value}
               </text>
             ))}
-            <g className={s.rows}>
-              {[
-                ['Score', plotBottom],
-                ['Day', plotBottom + 21],
-                ['Overtime', barBase],
-                ['Night shifts', height - 42],
-                ['Check-ins', height - 16],
-              ].map(([label, at]) => (
-                <text key={label} x="0" y={Number(at)}>
-                  {narrow ? '' : label}
-                </text>
-              ))}
-            </g>
+            {!narrow && (
+              <>
+                <text y={plotBottom}>Score</text>
+                <text y={plotBottom + 21}>Day</text>
+              </>
+            )}
+            <text y={barBase - rows.above.bars}>Overtime</text>
+            <text y={height - rows.nights - rows.above.nights}>Night shifts</text>
+            <text y={height - rows.checkins - rows.above.checkins}>Check-ins</text>
           </svg>
           <div
             className={s.rider}

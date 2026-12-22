@@ -125,6 +125,13 @@ export class Packing {
     }
   }
 
+  /** Raises every disc, higher ones by more, so they fall in one after another. */
+  lift(by: number) {
+    for (let i = 0; i < this.count; i++) {
+      this.y[i] = this.y[i] * 1.5 - by * 1.25
+    }
+  }
+
   /** Runs the model without showing it. */
   settle(seconds: number) {
     for (let t = 0; t < seconds; t += STEP) this.step()

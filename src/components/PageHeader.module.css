@@ -1,0 +1,27 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+  margin-bottom: clamp(1.5rem, 4vh, 2.5rem);
+}
+
+.header h1 {
+  font-size: var(--size-title);
+  font-stretch: 116%;
+  letter-spacing: -0.03em;
+}
+
+.header p {
+  max-width: 44rem;
+  margin-top: 0.625rem;
+  color: var(--ink-2);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+}

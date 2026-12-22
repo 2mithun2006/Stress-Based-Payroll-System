@@ -62,6 +62,37 @@
   position: relative;
 }
 
+/* Says what the disc under the pointer carries. */
+.tag {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  display: flex;
+  gap: 0.625rem;
+  padding: 0.4375rem 0.875rem;
+  margin: -0.625rem 0 0;
+  translate: -50% -100%;
+  border-radius: 1.25rem;
+  background: var(--ink);
+  color: var(--field);
+  font-size: var(--size-small);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--quick);
+}
+
+.tag[data-open='true'] {
+  opacity: 1;
+}
+
+.tag strong {
+  font-weight: 640;
+}
+
 .plate {
   position: absolute;
   inset: 13px 0 auto;
@@ -97,5 +128,47 @@
 
 .handle:focus-visible {
   outline-offset: 5px;
-  border-radius: 2rem;
+}
+
+@media (max-width: 52rem) {
+  .hero {
+    grid-template-rows: auto minmax(19rem, 1fr);
+  }
+
+  .above {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 6.25rem;
+  }
+
+  .title {
+    font-size: 9.9vw;
+  }
+
+  .narrow {
+    display: inline;
+  }
+
+  .wide {
+    display: none;
+  }
+
+  .aside {
+    max-width: 32rem;
+    margin-top: 1.5rem;
+  }
+
+  .readout {
+    margin-top: 1.75rem;
+    font-size: var(--size-small);
+    line-height: 1.35;
+  }
+
+  .readout strong {
+    display: block;
+    margin: 0.125rem 0 0;
+  }
+
+  .readout p:last-child {
+    text-align: end;
+  }
 }

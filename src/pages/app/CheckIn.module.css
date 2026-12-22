@@ -1,0 +1,159 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 34rem) minmax(16rem, 24rem);
+  align-items: start;
+  justify-content: space-between;
+  gap: 3rem clamp(2rem, 8vw, 8rem);
+}
+
+.form {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.form > header {
+  margin-bottom: 0.5rem;
+}
+
+.form > button {
+  justify-self: start;
+}
+
+.values {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.values label {
+  display: grid;
+  justify-items: center;
+  gap: 0.625rem;
+  padding: 0.875rem 0.125rem 0.75rem;
+  border-radius: var(--radius-plate);
+  color: var(--ink-2);
+  text-align: center;
+  cursor: pointer;
+  transition: background-color var(--quick);
+}
+
+.values label:hover {
+  color: var(--ink);
+}
+
+.values label:has(:checked) {
+  background: var(--plate-up);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.values label:has(:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.values input {
+  position: absolute;
+  opacity: 0;
+}
+
+.disc {
+  transition: scale var(--slow) var(--ease);
+}
+
+.disc canvas {
+  display: block;
+  max-width: 100%;
+  height: auto !important;
+}
+
+.values label:hover .disc,
+.values label:has(:checked) .disc {
+  scale: 1.06;
+}
+
+.word {
+  line-height: 1.2;
+}
+
+.wrong {
+  margin-top: -0.75rem;
+  font-size: var(--size-small);
+  font-weight: 540;
+}
+
+.effect {
+  display: grid;
+  gap: 1.5rem;
+  color: var(--ink-2);
+}
+
+.score {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.score strong {
+  color: var(--ink);
+  font-size: 3.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.score > span {
+  display: grid;
+  line-height: 1.4;
+}
+
+.score > span > :first-child {
+  color: var(--ink);
+  font-weight: 580;
+}
+
+.earlier h2 {
+  color: var(--ink);
+  font-size: 1rem;
+}
+
+.earlier ul {
+  margin-top: 0.375rem;
+}
+
+.earlier li {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.earlier strong {
+  color: var(--ink);
+  font-weight: 560;
+}
+
+@media (max-width: 60rem) {
+  .page {
+    grid-template-columns: minmax(0, 34rem);
+  }
+
+  .effect {
+    max-width: 24rem;
+  }
+}
+
+@media (max-width: 30rem) {
+  .values label {
+    padding-inline: 0;
+    font-size: var(--size-small);
+  }
+
+  .values label > .disc {
+    width: 3.25rem;
+  }
+}

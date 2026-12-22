@@ -3,7 +3,7 @@ import { allowanceRate, bandStarts } from '../engine/score'
 import { useWidth } from '../lib/useSize'
 import s from './PayCurve.module.css'
 
-const PAD = { top: 34, right: 18, bottom: 44, left: 44 }
+const PAD = { top: 34, right: 18, bottom: 52, left: 44 }
 
 export interface PayCurveProps {
   threshold: number
@@ -52,7 +52,7 @@ export function PayCurve({ threshold, ceiling, score, height = 300, onThreshold,
           <g className={s.axis}>
             <line x1={PAD.left} x2={right} y1={bottom} y2={bottom} />
             {[0, 20, 40, 60, 80, 100].map((tick) => (
-              <text key={tick} x={x(tick)} y={bottom + 20} textAnchor="middle">
+              <text key={tick} x={x(tick)} y={bottom + 26} textAnchor="middle">
                 {tick}
               </text>
             ))}

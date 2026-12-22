@@ -1,6 +1,8 @@
-import type { ScorePart, Signal } from '../engine/types'
+import type { Signal } from '../engine/signals'
+import type { ScorePart } from '../engine/types'
+import { createAtom } from '../lib/atom'
 import { SLOTS } from './packing'
-import { Renderer } from './renderer'
+import { createRenderer, type DiscRenderer } from './renderer'
 
 /**
  * One person as a disc. Each part of the score presses on it from its own
@@ -16,21 +18,19 @@ export const PRESSES_FROM: Record<Signal, number> = {
   checkin: 45,
 }
 
-const OPTICS = 950
+export const DISC_OPTICS = 950
 /** Push for one point of score on a disc of radius 1. */
 const PUSH_PER_POINT = 0.0155
 
-let shared: Renderer | null | undefined
+let shared: DiscRenderer | undefined
+
+/** Goes up when every disc needs drawing again. */
+const drawing = createAtom(0)
+export const useDrawing = drawing.use
 
 /** All single discs are drawn by one renderer and copied to where they show. */
-function renderer(): Renderer | null {
-  if (shared === undefined) {
-    try {
-      shared = new Renderer(document.createElement('canvas'))
-    } catch {
-      shared = null
-    }
-  }
+function renderer(): DiscRenderer {
+  shared ??= createRenderer(() => drawing.set(drawing.get() + 1))
   return shared
 }
 
@@ -43,33 +43,32 @@ export function drawDisc(
   const context = target.getContext('2d')!
   const pixelRatio = Math.min(3, window.devicePixelRatio || 1)
   const pixels = Math.round(size * pixelRatio)
-  if (target.width !== pixels) {
+  if (target.width !== pixels || target.height !== pixels) {
     target.width = pixels
     target.height = pixels
   }
   context.clearRect(0, 0, pixels, pixels)
 
   const radius = size / 2 - 1
-  const draw = renderer()
-  if (!draw) {
-    drawPlain(context, pixels, parts, light)
-    return
-  }
-
-  draw.draw({
+  const source = renderer()
+  source.draw({
     width: size,
     height: size,
     pixelRatio,
     discs: new Float32Array([size / 2, size / 2, radius, 0]),
-    contacts: contactsFor(parts, radius),
+    contacts: pressesOn(parts, radius),
     light: light ? 1 : 0,
-    optics: OPTICS,
+    optics: DISC_OPTICS,
     additive: true,
   })
-  context.drawImage(draw.canvas, 0, 0, pixels, pixels)
+  context.drawImage(source.canvas, 0, 0, pixels, pixels)
 }
 
-function contactsFor(parts: Pick<ScorePart, 'signal' | 'points'>[], radius: number): Float32Array {
+/** The pushes on one disc, in the renderer's layout. */
+export function pressesOn(
+  parts: Pick<ScorePart, 'signal' | 'points'>[],
+  radius: number,
+): Float32Array {
   const contacts = new Float32Array(SLOTS * 4)
   let slot = 0
   for (const { signal, points } of parts) {
@@ -80,21 +79,4 @@ function contactsFor(parts: Pick<ScorePart, 'signal' | 'points'>[], radius: numb
     slot++
   }
   return contacts
-}
-
-/** Without WebGL, a plain disc that fills in as the score rises. */
-function drawPlain(
-  context: CanvasRenderingContext2D,
-  pixels: number,
-  parts: Pick<ScorePart, 'points'>[],
-  light: boolean,
-) {
-  const score = parts.reduce((sum, part) => sum + part.points, 0)
-  const ink = light ? '10 12 15' : '243 245 247'
-  context.beginPath()
-  context.arc(pixels / 2, pixels / 2, pixels / 2 - 2, 0, Math.PI * 2)
-  context.fillStyle = `rgb(${ink} / ${score / 125})`
-  context.fill()
-  context.strokeStyle = `rgb(${ink} / 0.5)`
-  context.stroke()
 }

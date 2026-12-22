@@ -1,14 +1,12 @@
 import { z } from 'zod'
 import { CURRENCIES, type Currency } from '../lib/money'
 import { isDayKey } from '../lib/months'
+import { RELIEF_KINDS, SIGNALS, type ReliefKind } from './signals'
 
 /**
  * Everything the app saves. The schemas guard the two ways data comes in from
  * outside: what the browser stored, and a backup file someone restores.
  */
-
-export const SIGNALS = ['overtime', 'nights', 'workload', 'checkin'] as const
-export type Signal = (typeof SIGNALS)[number]
 
 const day = z.string().refine(isDayKey, 'Not a date')
 const month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/)
@@ -77,6 +75,8 @@ const partSchema = z.object({
   points: z.number(),
   /** The most points this signal could add. */
   most: z.number(),
+  /** The value at which it counted in full. */
+  limit: z.number(),
 })
 export type ScorePart = z.infer<typeof partSchema>
 
@@ -126,15 +126,6 @@ export const checkinSchema = z.object({
   note: z.string().max(280),
 })
 export type Checkin = z.infer<typeof checkinSchema>
-
-export const RELIEF_KINDS = {
-  overtime: 'Cap overtime',
-  nights: 'Fewer night shifts',
-  tasks: 'Move work to someone else',
-  recovery: 'Give a recovery day',
-  talk: 'Talk it through',
-} as const
-export type ReliefKind = keyof typeof RELIEF_KINDS
 
 export const reliefSchema = z.object({
   id: z.string(),

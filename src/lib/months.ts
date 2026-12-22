@@ -8,6 +8,8 @@ export function dayKey(date: Date): DayKey {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
 
+export const getToday = (): DayKey => dayKey(new Date())
+
 export function monthOf(day: DayKey | Date): MonthKey {
   return (typeof day === 'string' ? day : dayKey(day)).slice(0, 7)
 }

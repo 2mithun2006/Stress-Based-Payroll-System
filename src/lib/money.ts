@@ -50,6 +50,12 @@ export function moneyShort(amount: Money, currency: Currency): string {
   return format(currency, { notation: 'compact', maximumFractionDigits: 1 }).format(amount / 100)
 }
 
+/** "₹", for the front of a field. */
+export function currencySymbol(currency: Currency): string {
+  const parts = format(currency, {}).formatToParts(0)
+  return parts.find((part) => part.type === 'currency')!.value
+}
+
 export const toMoney = (units: number): Money => Math.round(units * 100)
 export const toUnits = (amount: Money): number => amount / 100
 

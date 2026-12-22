@@ -7,7 +7,6 @@
 }
 
 .toggle:focus-visible {
-  border-radius: 50%;
   outline-offset: 0;
 }
 

@@ -9,4 +9,5 @@
   width: 0.5625rem;
   height: 0.5625rem;
   border-radius: 50%;
+  print-color-adjust: exact;
 }

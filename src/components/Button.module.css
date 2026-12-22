@@ -15,10 +15,6 @@
     opacity var(--quick);
 }
 
-.button:focus-visible {
-  border-radius: 2rem;
-}
-
 .button:disabled {
   opacity: 0.45;
   cursor: not-allowed;

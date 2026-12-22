@@ -10,6 +10,20 @@
 
 export const MAX_RETARDATION = 3000
 
+/**
+ * Stress rises without limit at a contact. A log curve keeps the first bands
+ * true to scale and opens up the crowded ones, so they stay readable. This is
+ * the retardation where it starts to bend.
+ */
+export const OPEN = 1100
+
+/**
+ * A clear plate in front of the camera adds a fixed lag, which gives the light
+ * field: parts with no stress turn white instead of black, and the order of the
+ * colours stays the same.
+ */
+export const PLATE = 255
+
 const SAMPLES = 1024
 
 /** One lobe of the Wyman et al. (2013) fit to the CIE 1931 colour matching curves. */

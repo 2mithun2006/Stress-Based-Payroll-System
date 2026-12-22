@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_POLICY } from './payroll'
-import { allowanceRate, bandOf, mainDriver, stressScore } from './score'
+import { allowanceRate, bandOf, mainDriver, readingsWithRelief, stressScore } from './score'
 import type { Policy, Readings } from './types'
 
 const rest: Readings = { overtime: 0, nights: 0, workload: 100, checkin: 1 }
@@ -111,5 +111,24 @@ describe('mainDriver', () => {
 
   it('names nothing when the score is 0', () => {
     expect(mainDriver(stressScore(rest, DEFAULT_POLICY).parts)).toBeNull()
+  })
+})
+
+describe('readingsWithRelief', () => {
+  const heavy: Readings = { overtime: 30, nights: 5, workload: 140, checkin: 4 }
+
+  it('halves what the plan is about and leaves the rest', () => {
+    expect(readingsWithRelief(heavy, 'overtime')).toEqual({ ...heavy, overtime: 15 })
+    expect(readingsWithRelief(heavy, 'nights')).toEqual({ ...heavy, nights: 2 })
+    expect(readingsWithRelief(heavy, 'tasks')).toEqual({ ...heavy, workload: 120 })
+  })
+
+  it('never adds work to someone who is under capacity', () => {
+    expect(readingsWithRelief({ ...heavy, workload: 80 }, 'tasks').workload).toBe(80)
+  })
+
+  it('leaves the score alone for a day off or a talk', () => {
+    expect(readingsWithRelief(heavy, 'recovery')).toEqual(heavy)
+    expect(readingsWithRelief(heavy, 'talk')).toEqual(heavy)
   })
 })

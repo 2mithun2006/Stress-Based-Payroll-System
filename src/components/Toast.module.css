@@ -1,0 +1,60 @@
+.toaster {
+  position: fixed;
+  z-index: 30;
+  inset: auto 0 1.5rem;
+  display: grid;
+  justify-items: center;
+  padding: 0 1rem;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3rem;
+  padding: 0.5rem 1.25rem 0.5rem 1rem;
+  border-radius: 1.75rem;
+  background: var(--ink);
+  color: var(--field);
+  font-weight: 540;
+  line-height: 1.35;
+  pointer-events: auto;
+  transition:
+    translate var(--slow) var(--ease),
+    opacity var(--slow);
+}
+
+@starting-style {
+  .toast {
+    translate: 0 1rem;
+    opacity: 0;
+  }
+}
+
+.toast svg {
+  flex: none;
+}
+
+.toast button {
+  padding: 0.25rem 0.125rem;
+  font-weight: 640;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.toast button:focus-visible {
+  outline-color: var(--field);
+}
+
+@media (max-width: 48rem) {
+  .toaster {
+    bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media print {
+  .toaster {
+    display: none;
+  }
+}

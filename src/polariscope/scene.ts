@@ -1,5 +1,5 @@
 import { Packing, type PackingOptions } from './packing'
-import { Renderer } from './renderer'
+import { createRenderer, type DiscRenderer } from './renderer'
 
 /** What the page needs to know after each frame. */
 export interface Frame {
@@ -14,11 +14,10 @@ export interface SceneOptions {
   optics: number
   /** Space beyond the left and right edges, so the packing runs off the page. */
   bleed?: number
-  /**
-   * The total push each disc should show. Without it the discs show the forces
-   * as solved; with it each disc keeps its contacts but is scaled to its value.
-   */
-  show?: () => number[]
+  /** Moves the settled packing up against the plate. */
+  underPlate?: boolean
+  /** Draws these pushes in place of the solved ones, laid out as `Packing.contacts`. */
+  contacts?: (packing: Packing) => Float32Array
   onFrame?: (frame: Frame) => void
 }
 
@@ -32,11 +31,10 @@ export class Scene {
   packing: Packing | null = null
   private readonly options: SceneOptions
   private readonly canvas: HTMLCanvasElement
-  private readonly renderer: Renderer
+  private readonly renderer: DiscRenderer
   private width = 0
   private height = 0
   private discs = new Float32Array(0)
-  private shown = new Float32Array(0)
   private load = 0
   private target = 0
   private light = 0
@@ -46,13 +44,13 @@ export class Scene {
   private visible = false
   private readonly observer: IntersectionObserver
 
-  /** Adds a canvas that fills `host`. Throws where WebGL 2 is not available. */
+  /** Adds a canvas that fills `host`. */
   constructor(host: HTMLElement, options: SceneOptions) {
     this.options = options
-    this.canvas = document.createElement('canvas')
+    this.renderer = createRenderer(() => this.paint())
+    this.canvas = this.renderer.canvas
     this.canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'
     this.canvas.setAttribute('aria-hidden', 'true')
-    this.renderer = new Renderer(this.canvas)
     host.prepend(this.canvas)
     this.observer = new IntersectionObserver(([entry]) => {
       this.visible = entry.isIntersecting
@@ -61,30 +59,39 @@ export class Scene {
     this.observer.observe(this.canvas)
   }
 
-  /** Builds the packing for a size. Called again when the size changes. */
-  resize(width: number, height: number) {
+  /** True when changes should jump to the result. */
+  private get still() {
+    return stillness.matches || !this.renderer.animates
+  }
+
+  /**
+   * Builds the packing for a size. Called again when the size changes. The
+   * discs start settled, or with `fall` drop into place.
+   */
+  resize(width: number, height: number, fall = false) {
     if (width === this.width && height === this.height && this.packing) return
     this.width = width
     this.height = height
     const bleed = this.options.bleed ?? 0
     const packing = new Packing(this.options.build(width + bleed * 2, height))
-    packing.settle(2.2)
-    packing.alignTop(10)
+    if (fall && !this.still) packing.lift(height)
+    else packing.settle(2.2)
+    if (this.options.underPlate) packing.alignTop(10)
     this.packing = packing
     this.discs = new Float32Array(packing.count * 4)
-    this.shown = new Float32Array(packing.contacts.length)
-    if (stillness.matches) this.jump()
-    else {
-      packing.load = this.load
-      if (this.load > 0) packing.settle(1)
-      this.paint()
-      this.wake()
+    if (this.still) {
+      this.jump()
+      return
     }
+    packing.load = this.load
+    if (this.load > 0) packing.settle(1)
+    this.paint()
+    this.wake()
   }
 
   setLoad(load: number, now = false) {
     this.target = load
-    if (now || stillness.matches) this.jump()
+    if (now || this.still) this.jump()
     else this.wake()
   }
 
@@ -94,13 +101,13 @@ export class Scene {
   }
 
   setPointer(pointer: { x: number; y: number; r: number } | null) {
-    if (stillness.matches || !this.packing) return
+    if (this.still || !this.packing) return
     const bleed = this.options.bleed ?? 0
     this.packing.setPointer(pointer && { ...pointer, x: pointer.x + bleed })
     this.wake()
   }
 
-  /** Redraws, for when the values behind `show` have changed. */
+  /** Redraws, for when what `contacts` returns has changed. */
   refresh() {
     this.paint()
   }
@@ -149,29 +156,14 @@ export class Scene {
     this.renderer.draw({
       width: this.width,
       height: this.height,
-      pixelRatio: Math.min(2, window.devicePixelRatio || 1),
+      pixelRatio: this.renderer.animates ? Math.min(2, window.devicePixelRatio || 1) : 1,
       discs,
-      contacts: this.scaledContacts(packing),
+      contacts: this.options.contacts?.(packing) ?? packing.contacts,
       light: this.light,
       optics: this.options.optics,
+      additive: this.options.contacts !== undefined,
     })
     this.options.onFrame?.({ packing, load: this.load })
-  }
-
-  private scaledContacts(packing: Packing): Float32Array {
-    const values = this.options.show?.()
-    if (!values) return packing.contacts
-    const perDisc = packing.contacts.length / packing.count
-    for (let i = 0; i < packing.count; i++) {
-      const scale = packing.carried[i] > 0 ? (values[i] ?? 0) / packing.carried[i] : 0
-      for (let k = i * perDisc; k < (i + 1) * perDisc; k += 4) {
-        this.shown[k] = packing.contacts[k]
-        this.shown[k + 1] = packing.contacts[k + 1]
-        this.shown[k + 2] = packing.contacts[k + 2] * scale
-        this.shown[k + 3] = packing.contacts[k + 3] * scale
-      }
-    }
-    return this.shown
   }
 
   dispose() {

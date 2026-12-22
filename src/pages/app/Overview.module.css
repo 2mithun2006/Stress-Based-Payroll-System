@@ -1,0 +1,202 @@
+.sample {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 2rem;
+  padding: 0.75rem 0.75rem 0.75rem 1.25rem;
+  border-radius: var(--radius-plate);
+  background: var(--plate);
+  color: var(--ink-2);
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.5rem var(--gutter);
+  margin-top: 1.75rem;
+}
+
+.figures dt {
+  color: var(--ink-2);
+}
+
+.figures dd {
+  margin-top: 0.125rem;
+  font-size: clamp(1.625rem, 1.2rem + 1.2vw, 2.25rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.figures small {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--ink-3);
+  font-size: var(--size-small);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 3rem clamp(2rem, 5vw, 5rem);
+  margin-top: clamp(3rem, 8vh, 5rem);
+}
+
+.columns h2,
+.departments h2 {
+  font-size: 1.375rem;
+}
+
+.quiet {
+  margin-top: 1rem;
+  color: var(--ink-2);
+}
+
+.people {
+  margin-top: 0.75rem;
+}
+
+.people li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.3fr) 6.75rem 5rem;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.why {
+  color: var(--ink-2);
+  font-size: var(--size-small);
+  line-height: 1.4;
+}
+
+.why a {
+  color: var(--ink);
+  font-weight: 560;
+  white-space: nowrap;
+}
+
+.score {
+  display: grid;
+  font-size: var(--size-small);
+  line-height: 1.25;
+}
+
+.score strong {
+  font-size: 1.375rem;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+}
+
+.amount {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.charts {
+  display: grid;
+  align-content: start;
+  gap: 2.5rem;
+}
+
+.departments {
+  margin-top: clamp(3rem, 8vh, 5rem);
+}
+
+.departments table {
+  margin-top: 0.75rem;
+}
+
+.meterColumn {
+  width: 40%;
+}
+
+.meter {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.meter > span {
+  flex: 1;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: var(--plate-up);
+}
+
+.meter i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transition: width var(--slow) var(--ease);
+}
+
+.welcome {
+  display: grid;
+  justify-items: start;
+  gap: 1.25rem;
+  max-width: 36rem;
+  padding: 12vh 0;
+}
+
+.welcome h1 {
+  font-size: var(--size-section);
+  font-stretch: 118%;
+  letter-spacing: -0.03em;
+}
+
+.welcome p {
+  color: var(--ink-2);
+  font-size: var(--size-lead);
+}
+
+@media (max-width: 70rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .charts {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+}
+
+@media (max-width: 48rem) {
+  .figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 1.5rem;
+  }
+
+  .people li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.25rem 1rem;
+    padding: 1rem 0;
+  }
+
+  .why {
+    grid-row: 2;
+    padding-inline-start: 3.8125rem;
+  }
+
+  .score {
+    justify-items: end;
+  }
+
+  .amount {
+    grid-row: 2;
+  }
+
+  .meterColumn {
+    width: auto;
+  }
+
+  .meter > span {
+    flex: none;
+    width: 7rem;
+  }
+}

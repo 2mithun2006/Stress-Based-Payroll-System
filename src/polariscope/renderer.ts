@@ -1,5 +1,43 @@
 import { SLOTS } from './packing'
-import { buildSpectrum, MAX_RETARDATION } from './spectrum'
+import { SoftRenderer } from './soft'
+import { buildSpectrum, MAX_RETARDATION, OPEN, PLATE } from './spectrum'
+
+export interface Picture {
+  /** Size in CSS pixels. */
+  width: number
+  height: number
+  pixelRatio: number
+  /** Four numbers per disc: centre x, centre y, radius, row in `contacts`. */
+  discs: Float32Array
+  /** Laid out as `Packing.contacts`. */
+  contacts: Float32Array
+  /** 0 on a dark field, 1 on a light field. */
+  light: number
+  /** Retardation in nanometres for one unit of stress. */
+  optics: number
+  /** Adds contacts up plainly instead of as directions. */
+  additive?: boolean
+}
+
+export interface DiscRenderer {
+  readonly canvas: HTMLCanvasElement
+  /** False when it is too slow to redraw on every frame. */
+  readonly animates: boolean
+  draw(picture: Picture): void
+  dispose(): void
+}
+
+/**
+ * The renderer for this machine, on a canvas of its own. `onRestored` runs when
+ * the browser has taken the picture away and given it back, and it needs drawing again.
+ */
+export function createRenderer(onRestored: () => void): DiscRenderer {
+  try {
+    return new GlRenderer(document.createElement('canvas'), onRestored)
+  } catch {
+    return new SoftRenderer(document.createElement('canvas'))
+  }
+}
 
 /**
  * Draws discs the way a polariscope shows them: each pixel solves the stress
@@ -35,10 +73,8 @@ uniform float light;     // 0 on a dark field, 1 on a light field
 uniform float optics;    // retardation in nanometres for one unit of stress
 uniform float additive;  // 1 to add contacts up plainly instead of as directions
 const float PI = 3.14159265;
-const float OPEN = 1100.0;
-// A clear plate in front of the camera adds a fixed lag. This much makes parts
-// with no stress white instead of black, and keeps the order of the colours.
-const float PLATE = 255.0;
+const float OPEN = ${OPEN.toFixed(1)};
+const float PLATE = ${PLATE.toFixed(1)};
 
 vec3 encode(vec3 c) {
   return mix(12.92 * c, 1.055 * pow(max(c, vec3(1e-5)), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
@@ -63,8 +99,6 @@ void main() {
     stress += s * vec2(ray.x * ray.x - ray.y * ray.y, 2.0 * ray.x * ray.y) / reach2;
     sum += abs(s);
   }
-  // Stress rises without limit at a contact. The curve keeps the first bands
-  // true to scale and opens up the crowded ones, so they stay readable.
   float difference = mix(length(stress), sum, additive) / radius;
   float retardation = OPEN * log(1.0 + difference * optics / OPEN);
   float perPixel = fwidth(retardation);
@@ -84,36 +118,43 @@ void main() {
   colour = vec4(face * body, body);
 }`
 
-export class Renderer {
+class GlRenderer implements DiscRenderer {
   readonly canvas: HTMLCanvasElement
+  readonly animates = true
   private readonly gl: WebGL2RenderingContext
-  private readonly program: WebGLProgram
-  private readonly discBuffer: WebGLBuffer
-  private readonly contactTexture: WebGLTexture
   private readonly uniforms: Record<string, WebGLUniformLocation | null> = {}
+  private readonly onRestored: () => void
+  private discBuffer: WebGLBuffer | null = null
   private capacity = 0
 
-  constructor(canvas: HTMLCanvasElement) {
+  constructor(canvas: HTMLCanvasElement, onRestored: () => void) {
     const gl = canvas.getContext('webgl2', { antialias: false })
     if (!gl) throw new Error('WebGL 2 is not available')
     this.canvas = canvas
     this.gl = gl
-    this.program = link(gl)
-    gl.useProgram(this.program)
+    this.onRestored = onRestored
+    this.setUp()
+    canvas.addEventListener('webglcontextlost', this.allowRestore)
+    canvas.addEventListener('webglcontextrestored', this.restore)
+  }
+
+  private setUp() {
+    const { gl } = this
+    const program = link(gl)
+    gl.useProgram(program)
     for (const name of ['view', 'spectrum', 'contacts', 'light', 'optics', 'additive']) {
-      this.uniforms[name] = gl.getUniformLocation(this.program, name)
+      this.uniforms[name] = gl.getUniformLocation(program, name)
     }
 
-    const corners = gl.createBuffer()
-    gl.bindBuffer(gl.ARRAY_BUFFER, corners)
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW)
-    const corner = gl.getAttribLocation(this.program, 'corner')
+    const corner = gl.getAttribLocation(program, 'corner')
     gl.enableVertexAttribArray(corner)
     gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0)
 
     this.discBuffer = gl.createBuffer()
     gl.bindBuffer(gl.ARRAY_BUFFER, this.discBuffer)
-    const disc = gl.getAttribLocation(this.program, 'disc')
+    const disc = gl.getAttribLocation(program, 'disc')
     gl.enableVertexAttribArray(disc)
     gl.vertexAttribPointer(disc, 4, gl.FLOAT, false, 0, 0)
     gl.vertexAttribDivisor(disc, 1)
@@ -124,10 +165,10 @@ export class Renderer {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, spectrum.width, 1, 0, gl.RGBA, gl.FLOAT, spectrum.data)
     setFilter(gl, gl.LINEAR)
 
-    this.contactTexture = gl.createTexture()
     gl.activeTexture(gl.TEXTURE1)
-    gl.bindTexture(gl.TEXTURE_2D, this.contactTexture)
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
     setFilter(gl, gl.NEAREST)
+    this.capacity = 0
 
     gl.uniform1i(this.uniforms.spectrum, 0)
     gl.uniform1i(this.uniforms.contacts, 1)
@@ -135,16 +176,14 @@ export class Renderer {
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
   }
 
-  draw(scene: {
-    width: number
-    height: number
-    pixelRatio: number
-    discs: Float32Array
-    contacts: Float32Array
-    light: number
-    optics: number
-    additive?: boolean
-  }) {
+  private readonly allowRestore = (event: Event) => event.preventDefault()
+
+  private readonly restore = () => {
+    this.setUp()
+    this.onRestored()
+  }
+
+  draw(scene: Picture) {
     const { gl, canvas } = this
     const width = Math.round(scene.width * scene.pixelRatio)
     const height = Math.round(scene.height * scene.pixelRatio)
@@ -174,6 +213,8 @@ export class Renderer {
   }
 
   dispose() {
+    this.canvas.removeEventListener('webglcontextlost', this.allowRestore)
+    this.canvas.removeEventListener('webglcontextrestored', this.restore)
     this.gl.getExtension('WEBGL_lose_context')?.loseContext()
   }
 }

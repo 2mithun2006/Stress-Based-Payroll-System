@@ -1,5 +1,6 @@
-import type { Policy, Readings, ScorePart, Signal } from './types'
-import { SIGNALS } from './types'
+import type { ReliefKind, Signal } from './signals'
+import type { Policy, Readings, ScorePart } from './types'
+import { SIGNALS } from './signals'
 
 interface SignalInfo {
   label: string
@@ -7,8 +8,11 @@ interface SignalInfo {
   from: number
   unit: string
   describe: (value: number) => string
+  /** Fits after "Mostly from". */
+  source: (value: number) => string
 }
 
+const tenths = (value: number) => Math.round(value * 10) / 10
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
 export const SIGNAL_INFO: Record<Signal, SignalInfo> = {
@@ -17,25 +21,38 @@ export const SIGNAL_INFO: Record<Signal, SignalInfo> = {
     from: 0,
     unit: 'hours',
     describe: (value) => plural(value, 'hour', 'hours'),
+    source: (value) => `${plural(value, 'hour', 'hours')} of overtime`,
   },
   nights: {
     label: 'Night shifts',
     from: 0,
     unit: 'shifts',
     describe: (value) => plural(value, 'shift', 'shifts'),
+    source: (value) => plural(value, 'night shift', 'night shifts'),
   },
   workload: {
     label: 'Workload',
     from: 100,
     unit: '% of capacity',
     describe: (value) => `${value}% of capacity`,
+    source: (value) => `a workload of ${value}%`,
   },
   checkin: {
     label: 'Check-ins',
     from: 1,
     unit: 'out of 5',
-    describe: (value) => `${Math.round(value * 10) / 10} out of 5`,
+    describe: (value) => `${tenths(value)} out of 5`,
+    source: (value) => `check-ins of ${tenths(value)} out of 5`,
   },
+}
+
+/** What each check-in value means, from 1 to 5. */
+export const CHECKIN_LABEL: Record<number, string> = {
+  1: 'Easy',
+  2: 'Fine',
+  3: 'Busy',
+  4: 'Heavy',
+  5: 'Too much',
 }
 
 export interface Score {
@@ -59,7 +76,7 @@ export function stressScore(readings: Readings, policy: Policy): Score {
     const share =
       value === null || limit <= from ? 0 : Math.min(1, Math.max(0, (value - from) / (limit - from)))
     const most = value === null || totalWeight === 0 ? 0 : (100 * weight) / totalWeight
-    return { signal, share, most, points: share * most }
+    return { signal, share, most, limit, points: share * most }
   })
 
   const score = Math.round(exact.reduce((sum, part) => sum + part.points, 0) + 1e-9)
@@ -122,6 +139,21 @@ export function bandOf(score: number, threshold: number): Band {
   if (score <= starts.strained) return 'loaded'
   if (score <= starts.overloaded) return 'strained'
   return 'overloaded'
+}
+
+/** What a relief plan aims for: half the overtime, half the nights, or half the extra work. */
+export function readingsWithRelief(readings: Readings, kind: ReliefKind): Readings {
+  switch (kind) {
+    case 'overtime':
+      return { ...readings, overtime: readings.overtime / 2 }
+    case 'nights':
+      return { ...readings, nights: Math.floor(readings.nights / 2) }
+    case 'tasks':
+      return { ...readings, workload: Math.min(readings.workload, (readings.workload + 100) / 2) }
+    case 'recovery':
+    case 'talk':
+      return readings
+  }
 }
 
 /** The signal that adds the most points, or null when nothing does. */
