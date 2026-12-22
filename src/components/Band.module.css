@@ -1,0 +1,12 @@
+.band {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  white-space: nowrap;
+}
+
+.band i {
+  width: 0.5625rem;
+  height: 0.5625rem;
+  border-radius: 50%;
+}

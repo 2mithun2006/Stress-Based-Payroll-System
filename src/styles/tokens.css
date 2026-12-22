@@ -1,0 +1,70 @@
+/*
+ * The look comes from a polariscope, the instrument that shows stress in clear
+ * plastic: a black field where only the stressed parts light up, or with an
+ * extra filter, a white field where they colour in.
+ *
+ * So the interface itself has no colour. Anything coloured on screen is stress.
+ */
+:root {
+  --font: 'Archivo Variable', 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+
+  --size-small: 0.875rem;
+  --size-body: 1rem;
+  --size-lead: 1.1875rem;
+  --size-title: clamp(1.75rem, 1.35rem + 1.5vw, 2.5rem);
+  --size-section: clamp(2.125rem, 1.4rem + 3vw, 4rem);
+  --size-hero: min(5.6vw, 6.25rem);
+
+  --gutter: clamp(1.125rem, 4vw, 4rem);
+  --page: 84rem;
+
+  --radius-control: 0.625rem;
+  --radius-plate: 1rem;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --quick: 160ms;
+  --slow: 420ms;
+
+  /* The payslip is paper on either field. */
+  --paper: #fbfbf9;
+  --paper-ink: #0b0d10;
+  --paper-ink-2: #565e69;
+  --paper-rule: #d7d9d6;
+}
+
+:root,
+:root[data-field='dark'] {
+  color-scheme: dark;
+  --field: #000;
+  --plate: #131519;
+  --plate-up: #1d2026;
+  --rule: #2a2e35;
+  --rule-strong: #4a515c;
+  --ink: #f3f5f7;
+  --ink-2: #a9b0bb;
+  --ink-3: #7d8591;
+  --veil: rgb(0 0 0 / 0.66);
+
+  --steady: #aeb8c6;
+  --loaded: #f0b429;
+  --strained: #f2683c;
+  --overloaded: #d65be0;
+}
+
+:root[data-field='light'] {
+  color-scheme: light;
+  --field: #fff;
+  --plate: #f3f5f7;
+  --plate-up: #e8ebef;
+  --rule: #dde1e6;
+  --rule-strong: #aab2bc;
+  --ink: #0a0c0f;
+  --ink-2: #4d5662;
+  --ink-3: #66707c;
+  --veil: rgb(20 24 30 / 0.4);
+
+  --steady: #7d8896;
+  --loaded: #d49500;
+  --strained: #cc3a1a;
+  --overloaded: #9c2fb5;
+}

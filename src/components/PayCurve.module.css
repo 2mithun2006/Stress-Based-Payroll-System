@@ -1,0 +1,92 @@
+.curve {
+  position: relative;
+  width: 100%;
+}
+
+.curve svg {
+  display: block;
+  position: absolute;
+  overflow: visible;
+}
+
+.curve text {
+  fill: var(--ink-2);
+  font-size: 0.8125rem;
+}
+
+.axis line {
+  stroke: var(--rule-strong);
+}
+
+.axis text {
+  font-variant-numeric: tabular-nums;
+}
+
+.limit {
+  stroke: var(--ink-3);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+.flat {
+  stroke: var(--steady);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.climb {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.drop {
+  stroke: var(--rule-strong);
+}
+
+.marker {
+  stroke: var(--field);
+  stroke-width: 3;
+}
+
+.curve .reading {
+  fill: var(--ink);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.grip {
+  position: absolute;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -1.375rem;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.grip[data-axis='y'] {
+  cursor: ns-resize;
+}
+
+.grip::after {
+  content: '';
+  position: absolute;
+  inset: 0.6875rem;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--field);
+  transition: box-shadow var(--quick);
+}
+
+.grip:hover::after {
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--ink) 16%, transparent);
+}
+
+.grip:focus-visible {
+  outline: none;
+}
+
+.grip:focus-visible::after {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}

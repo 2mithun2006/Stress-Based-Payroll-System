@@ -1,0 +1,101 @@
+.hero {
+  display: grid;
+  grid-template-rows: auto minmax(18rem, 1fr);
+  min-height: max(100svh, 44rem);
+  overflow: clip;
+}
+
+.above {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+  column-gap: var(--gutter);
+  align-items: end;
+  padding: 7.5rem var(--gutter) 0.75rem;
+  will-change: transform;
+}
+
+.title {
+  font-size: var(--size-hero);
+  font-stretch: 125%;
+  font-weight: 240;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+
+/* The weight changes with the load, so the lines are broken by hand. */
+.narrow {
+  display: none;
+}
+
+.aside {
+  padding-bottom: 0.5rem;
+  font-size: var(--size-lead);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.actions {
+  margin-top: 1.5rem;
+}
+
+.readout {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-top: clamp(1.5rem, 4vh, 3rem);
+  color: var(--ink-2);
+}
+
+.readout strong {
+  margin-inline-start: 0.4em;
+  color: var(--ink);
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.stage {
+  position: relative;
+}
+
+.plate {
+  position: absolute;
+  inset: 13px 0 auto;
+  height: 1.5px;
+  background: var(--ink);
+  will-change: transform;
+}
+
+.handle {
+  position: absolute;
+  inset-inline-start: 50%;
+  bottom: -1.375rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: 2.75rem;
+  padding: 0 1.125rem 0 0.75rem;
+  transform: translateX(-50%);
+  border-radius: 2rem;
+  background: var(--field);
+  box-shadow: 0 0 0 1.5px var(--ink);
+  font-size: var(--size-small);
+  font-weight: 560;
+  white-space: nowrap;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.handle:active {
+  cursor: grabbing;
+}
+
+.handle:focus-visible {
+  outline-offset: 5px;
+  border-radius: 2rem;
+}

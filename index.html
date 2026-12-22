@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" data-field="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Stress-Based Payroll System</title>
+    <meta
+      name="description"
+      content="Payroll that turns overtime, night shifts, workload and check-ins into a stress score, and adds an allowance to the payslip when it is high."
+    />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" type="image/png" href="./favicon.png" />
+    <script>
+      // Set before the first paint, so the page never flashes the wrong field.
+      try {
+        document.documentElement.dataset.field = localStorage.getItem('stress-payroll/field') || 'dark'
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
